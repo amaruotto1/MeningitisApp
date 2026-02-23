@@ -1,0 +1,28 @@
+# ----------------- Persistent Volume ----------------- #
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: meningitis-log-pv
+spec:
+  storageClassName: manual
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  hostPath:
+    path: "/mnt/data" 
+# ------------------------------------------------------ #
+---
+# -------------- Persistent Volume Claim --------------- #
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: meningitis-log-pvc
+spec:
+  storageClassName: manual
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+# ------------------------------------------------------ #

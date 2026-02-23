@@ -1,0 +1,21 @@
+# This file defines a Kubernetes NetworkPolicy that allows ingress traffic to the 
+# meningitis application from the ingress-nginx namespace on TCP port 8501.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-to-meningitis
+  namespace: default 
+spec:
+  podSelector:
+    matchLabels:
+      app: meningitis 
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: ingress-nginx
+    ports:
+    - protocol: TCP
+      port: 8501 

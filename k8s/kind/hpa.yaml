@@ -1,0 +1,20 @@
+# This file defines a Horizontal Pod Autoscaler (HPA) for the meningitis application.
+# The HPA automatically scales the number of pod replicas based on CPU utilization.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: meningitis-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: meningitis-app
+  minReplicas: 3
+  maxReplicas: 9
+  metrics:   
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 60

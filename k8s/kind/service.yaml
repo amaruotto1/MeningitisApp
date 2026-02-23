@@ -1,0 +1,12 @@
+# This file defines a Kubernetes Service for the meningitis application.
+apiVersion: v1
+kind: Service
+metadata:
+  name: meningitis-service
+spec:
+  type: ClusterIP
+  selector:
+    app: meningitis
+  ports:
+  - port: 80
+    targetPort: 8501

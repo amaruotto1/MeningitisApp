@@ -1,0 +1,69 @@
+# This file defines a Kubernetes Deployment for the meningitis application.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: meningitis-app
+spec:
+  replicas: 9
+  selector:
+    matchLabels:
+      app: meningitis
+  template:
+    metadata:
+      labels:
+        app: meningitis
+    spec:
+      # ------------- Security Context ------------- #
+      securityContext:
+        fsGroup: 65532        
+        runAsUser: 65532     
+        runAsNonRoot: true   
+      # -------------------------------------------- #  
+      containers:
+      - name: meningitis-container
+        image: meningitis_app_vdef:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8501
+        volumeMounts:
+        - name: log-storage
+          mountPath: /app/logs
+        # ------------- Resource Requests and Limits ------------- #
+        resources:
+          requests:
+            cpu: "200m"
+            memory: "256Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+        # ----------------------------------------- #
+        # ------------- Startup Probe ------------- #    
+        startupProbe:
+          httpGet:
+            path: /_stcore/health
+            port: 8501
+          failureThreshold: 20
+          periodSeconds: 5 
+        # ------------------------------------------- # 
+        # ------------- Readiness Probe ------------- #
+        readinessProbe:
+          tcpSocket:
+            port: 8501
+          initialDelaySeconds: 20
+          periodSeconds: 5
+        # ------------------------------------------- #
+        # ------------- Liveness Probe -------------- #
+        livenessProbe:
+          httpGet:
+            path: /_stcore/health
+            port: 8501
+          initialDelaySeconds: 30
+          periodSeconds: 15
+          timeoutSeconds: 5
+          failureThreshold: 3 
+        # ------------------------------------------- #
+      # ------------- Persistent Volum Claim ------------- #
+      volumes:
+      - name: log-storage
+        persistentVolumeClaim:
+          claimName: meningitis-log-pvc
